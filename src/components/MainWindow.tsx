@@ -6,6 +6,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import SearchBar from './SearchBar';
 import FavoriteList from './FavoriteList';
+import { useI18n } from '../i18n/I18nContext';
 import type { FavoriteItem } from '../types';
 
 interface Props {
@@ -31,6 +32,7 @@ export default function MainWindow({
   onClose,
   onOpenSettings,
 }: Props) {
+  const { t } = useI18n();
   const [searchQuery, setSearchQuery] = useState('');
   const [isDraggingOver, setIsDraggingOver] = useState(false);
 
@@ -143,34 +145,34 @@ export default function MainWindow({
           <button
             onClick={() => invoke('quit_app')}
             className="w-3.5 h-3.5 rounded-full bg-danger hover:opacity-80 cursor-pointer"
-            title="退出"
+            title={t('quit')}
           />
           <button
             onClick={onClose}
             className="w-3.5 h-3.5 rounded-full bg-warning hover:opacity-80 cursor-pointer"
-            title="最小化到侧边"
+            title={t('minimize')}
           />
           <button
             onClick={onClose}
             className="w-3.5 h-3.5 rounded-full bg-success hover:opacity-80 cursor-pointer"
-            title="最小化到侧边"
+            title={t('minimize')}
           />
           <span className="ml-2 text-sm font-semibold text-text">
-            常用目录
+            {t('title')}
           </span>
         </div>
         <div className="flex items-center gap-1" data-tauri-drag-region="false">
           <button
             onClick={onOpenSettings}
             className="p-1.5 rounded-lg hover:bg-border transition-colors"
-            title="设置"
+            title={t('settings')}
           >
             <Settings className="w-4 h-4 text-text-secondary" />
           </button>
           <button
             onClick={onClose}
             className="p-1.5 rounded-lg hover:bg-border transition-colors"
-            title="最小化到侧边"
+            title={t('minimize')}
           >
             <Minus className="w-4 h-4 text-text-secondary" />
           </button>
@@ -180,7 +182,7 @@ export default function MainWindow({
       {/* Drag overlay */}
       {isDraggingOver && (
         <div className="absolute inset-0 z-40 flex items-center justify-center bg-primary/10 border-2 border-dashed border-primary rounded-lg m-2 pointer-events-none">
-          <div className="text-primary font-medium text-lg">拖拽到此处添加</div>
+          <div className="text-primary font-medium text-lg">{t('dragPlaceholder')}</div>
         </div>
       )}
 
@@ -196,14 +198,14 @@ export default function MainWindow({
           className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors"
         >
           <FilePlus className="w-3.5 h-3.5" />
-          添加文件
+          {t('addFile')}
         </button>
         <button
           onClick={handleAddDir}
           className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors"
         >
           <FolderPlus className="w-3.5 h-3.5" />
-          添加目录
+          {t('addDirectory')}
         </button>
       </div>
 
@@ -223,10 +225,10 @@ export default function MainWindow({
       {/* Footer */}
       <div className="flex items-center justify-between px-4 py-2 text-xs text-text-secondary border-t border-border bg-surface app-no-drag">
         <span>
-          共 {items.length} 项
-          {pinnedCount > 0 && ` · ${pinnedCount} 项置顶`}
+          {t('footerTotal', { count: items.length })}
+          {pinnedCount > 0 && ` · ${t('footerPinned', { count: pinnedCount })}`}
         </span>
-        <span>拖拽文件到此处可快速添加</span>
+        <span>{t('footerDragHint')}</span>
       </div>
     </div>
   );

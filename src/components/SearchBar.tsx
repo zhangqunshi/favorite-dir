@@ -1,4 +1,5 @@
 import { Search, X } from 'lucide-react';
+import { useI18n } from '../i18n/I18nContext';
 
 interface Props {
   value: string;
@@ -6,7 +7,9 @@ interface Props {
   placeholder?: string;
 }
 
-export default function SearchBar({ value, onChange, placeholder = '搜索目录或文件...' }: Props) {
+export default function SearchBar({ value, onChange }: Props) {
+  const { t } = useI18n();
+
   return (
     <div className="relative flex items-center">
       <Search className="absolute left-3 w-4 h-4 text-text-secondary" />
@@ -14,7 +17,7 @@ export default function SearchBar({ value, onChange, placeholder = '搜索目录
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
+        placeholder={t('searchPlaceholder')}
         className="w-full pl-9 pr-8 py-2.5 bg-surface border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
       />
       {value && (

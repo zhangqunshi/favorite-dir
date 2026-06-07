@@ -31,6 +31,8 @@ pub struct AppConfig {
     pub float_pos: Option<Position>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub main_window_size: Option<WindowSize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub locale: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -69,6 +71,7 @@ impl Default for AppConfig {
             float_window_enabled: None,
             float_pos: None,
             main_window_size: None,
+            locale: None,
         }
     }
 }

@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { X, Upload, Download } from 'lucide-react';
+import { X, Upload, Download, Globe } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import AnimalIcon from './AnimalIcon';
+import { useI18n } from '../i18n/I18nContext';
+import { LOCALES, LOCALE_LABELS } from '../i18n/translations';
+import type { Locale } from '../i18n/translations';
 import type { AppConfig } from '../types';
 
 interface Props {
@@ -13,13 +16,14 @@ interface Props {
   onImport?: () => void;
 }
 
-const animals: { key: AppConfig['animal']; label: string; desc: string }[] = [
-  { key: 'dog', label: '小狗', desc: '忠诚可爱的狗狗' },
-  { key: 'cat', label: '小猫', desc: '优雅神秘的小猫' },
-  { key: 'rabbit', label: '兔子', desc: '软萌活泼的兔子' },
+const animals: { key: AppConfig['animal']; labelKey: string; descKey: string }[] = [
+  { key: 'dog', labelKey: 'animalDog', descKey: 'animalDogDesc' },
+  { key: 'cat', labelKey: 'animalCat', descKey: 'animalCatDesc' },
+  { key: 'rabbit', labelKey: 'animalRabbit', descKey: 'animalRabbitDesc' },
 ];
 
 export default function SettingsModal({ isOpen, onClose, config, onSave, onImport }: Props) {
+  const { t, locale, setLocale } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -79,7 +83,7 @@ export default function SettingsModal({ isOpen, onClose, config, onSave, onImpor
         className="bg-surface border border-border rounded-2xl shadow-2xl w-96 max-w-[90vw] overflow-hidden"
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <h2 className="text-base font-semibold text-text">设置</h2>
+          <h2 className="text-base font-semibold text-text">{t('settingsTitle')}</h2>
           <button
             onClick={onClose}
             className="p-1 rounded-lg hover:bg-border transition-colors"
@@ -89,9 +93,28 @@ export default function SettingsModal({ isOpen, onClose, config, onSave, onImpor
         </div>
 
         <div className="px-5 py-4 space-y-5">
+          {/* Language selector */}
+          <div>
+            <label className="text-sm font-medium text-text mb-3 flex items-center gap-2">
+              <Globe className="w-4 h-4" />
+              {t('language')}
+            </label>
+            <select
+              value={locale}
+              onChange={(e) => setLocale(e.target.value as Locale)}
+              className="w-full px-3 py-2.5 bg-surface border border-border rounded-xl text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all appearance-none"
+            >
+              {LOCALES.map((l) => (
+                <option key={l} value={l}>
+                  {LOCALE_LABELS[l]}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div>
             <label className="text-sm font-medium text-text mb-3 block">
-              选择悬浮图标
+              {t('selectAnimal')}
             </label>
             <div className="flex flex-col gap-2">
               {animals.map((animal) => (
@@ -107,10 +130,10 @@ export default function SettingsModal({ isOpen, onClose, config, onSave, onImpor
                   <AnimalIcon animal={animal.key} size={48} />
                   <div>
                     <div className="text-sm font-medium text-text">
-                      {animal.label}
+                      {t(animal.labelKey)}
                     </div>
                     <div className="text-xs text-text-secondary mt-0.5">
-                      {animal.desc}
+                      {t(animal.descKey)}
                     </div>
                   </div>
                 </button>
@@ -120,11 +143,11 @@ export default function SettingsModal({ isOpen, onClose, config, onSave, onImpor
 
           <div>
             <label className="text-sm font-medium text-text mb-3 block">
-              悬浮图标
+              {t('floatWindowTitle')}
             </label>
             <label className="flex items-center justify-between cursor-pointer">
               <span className="text-sm text-text-secondary">
-                最小化后显示悬浮图标
+                {t('floatWindowDesc')}
               </span>
               <div className="relative">
                 <input
@@ -143,7 +166,7 @@ export default function SettingsModal({ isOpen, onClose, config, onSave, onImpor
 
           <div>
             <label className="text-sm font-medium text-text mb-3 block">
-              数据管理
+              {t('dataManagement')}
             </label>
             <div className="flex gap-3">
               <button
@@ -151,21 +174,21 @@ export default function SettingsModal({ isOpen, onClose, config, onSave, onImpor
                 className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-border hover:bg-border/50 transition-colors text-sm text-text"
               >
                 <Download className="w-4 h-4" />
-                导出数据
+                {t('exportData')}
               </button>
               <button
                 onClick={handleImport}
                 className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-border hover:bg-border/50 transition-colors text-sm text-text"
               >
                 <Upload className="w-4 h-4" />
-                导入数据
+                {t('importData')}
               </button>
             </div>
           </div>
         </div>
 
         <div className="px-5 py-3 border-t border-border bg-bg/50 text-xs text-text-secondary text-center">
-          常用目录 v1.0.0
+          {t('version', { version: '1.0.0' })}
         </div>
       </div>
     </div>

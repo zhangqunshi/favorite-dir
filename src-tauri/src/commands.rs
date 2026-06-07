@@ -17,7 +17,7 @@ pub fn add_favorite(state: tauri::State<AppState>, path: String) -> Result<Favor
 
     // dedup
     if favorites.iter().any(|f| f.path == path) {
-        return Err("该路径已存在".to_string());
+        return Err("This path already exists".to_string());
     }
 
     let path_obj = Path::new(&path);
@@ -96,7 +96,7 @@ pub fn open_path(path: String) -> Result<(), String> {
     })
     .arg(&target)
     .spawn()
-    .map_err(|e| format!("打开失败: {}", e))?;
+    .map_err(|e| format!("Failed to open: {}", e))?;
     Ok(())
 }
 

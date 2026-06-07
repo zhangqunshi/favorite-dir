@@ -1,11 +1,11 @@
 import React, { useState, useCallback } from 'react';
 import { Folder, FileText, Pin, GripVertical, Trash2, AlertTriangle, Pencil, MoreHorizontal } from 'lucide-react';
+import { useI18n } from '../i18n/I18nContext';
 import type { FavoriteItem as FavoriteItemType } from '../types';
 
-/** 计算菜单位置，确保不超出窗口边界 */
 function fitMenuPos(x: number, y: number) {
-  const MENU_WIDTH = 148;  // min-w-[140px] + padding + border
-  const MENU_HEIGHT = 120; // approx: 3 items ~32px + divider + padding
+  const MENU_WIDTH = 148;
+  const MENU_HEIGHT = 120;
   const MARGIN = 8;
 
   const maxX = window.innerWidth - MENU_WIDTH - MARGIN;
@@ -36,6 +36,7 @@ export default function FavoriteItemComponent({
   onRename,
   onGripMouseDown,
 }: Props) {
+  const { t } = useI18n();
   const [showMenu, setShowMenu] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(item.name);
@@ -43,12 +44,10 @@ export default function FavoriteItemComponent({
 
   const handleContextMenu = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
-    // Close all other context menus first
     document.dispatchEvent(new CustomEvent('close-context-menu'));
     setMenuPos(fitMenuPos(e.clientX, e.clientY));
     setShowMenu(true);
   }, []);
-
 
   const handleMenuButtonClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
@@ -140,14 +139,14 @@ export default function FavoriteItemComponent({
         <button
           onClick={handlePinClick}
           className="p-1 rounded-lg hover:bg-primary/10 transition-colors"
-          title={item.pinned ? '取消置顶' : '置顶'}
+          title={item.pinned ? t('unpin') : t('pin')}
         >
           <Pin className={`w-4 h-4 ${item.pinned ? 'text-warning fill-warning' : 'text-text-secondary'}`} />
         </button>
         <button
           onClick={handleMenuButtonClick}
           className="p-1 rounded-lg hover:bg-primary/10 transition-colors"
-          title="更多操作"
+          title={t('moreActions')}
         >
           <MoreHorizontal className="w-4 h-4 text-text-secondary" />
         </button>
@@ -168,7 +167,7 @@ export default function FavoriteItemComponent({
             className="w-full flex items-center gap-2 px-3 py-2 text-sm text-text hover:bg-primary/5 transition-colors"
           >
             <Pin className={`w-4 h-4 ${item.pinned ? 'text-warning' : ''}`} />
-            {item.pinned ? '取消置顶' : '置顶'}
+            {item.pinned ? t('unpin') : t('pin')}
           </button>
           <button
             onClick={() => {
@@ -178,7 +177,7 @@ export default function FavoriteItemComponent({
             className="w-full flex items-center gap-2 px-3 py-2 text-sm text-text hover:bg-primary/5 transition-colors"
           >
             <Pencil className="w-4 h-4" />
-            重命名
+            {t('rename')}
           </button>
           <div className="h-px bg-border mx-2 my-1" />
           <button
@@ -189,7 +188,7 @@ export default function FavoriteItemComponent({
             className="w-full flex items-center gap-2 px-3 py-2 text-sm text-danger hover:bg-danger/5 transition-colors"
           >
             <Trash2 className="w-4 h-4" />
-            删除
+            {t('delete')}
           </button>
         </div>
       )}

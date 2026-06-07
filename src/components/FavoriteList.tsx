@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { FolderPlus, Inbox, Folder, FileText, GripVertical } from 'lucide-react';
 import FavoriteItemComponent from './FavoriteItem';
+import { useI18n } from '../i18n/I18nContext';
 import type { FavoriteItem as FavoriteItemType } from '../types';
 
 interface Props {
@@ -26,6 +27,7 @@ export default function FavoriteList({
   onAdd,
   checkExists,
 }: Props) {
+  const { t } = useI18n();
   const [existsMap, setExistsMap] = useState<Record<string, boolean>>({});
   const [dragState, setDragState] = useState<{
     fromIndex: number;
@@ -80,7 +82,6 @@ export default function FavoriteList({
       const els = container?.querySelectorAll<HTMLElement>('[data-reorder-item]');
       if (!els) return;
 
-      // Calculate target index based on cursor Y
       let ti = 0;
       for (let i = 0; i < els.length; i++) {
         const rect = els[i].getBoundingClientRect();
@@ -148,7 +149,7 @@ export default function FavoriteList({
         <div className="flex flex-col items-center justify-center h-full text-text-secondary">
           <Inbox className="w-12 h-12 mb-3 opacity-40" />
           <p className="text-sm">
-            {searchQuery ? '没有匹配的目录或文件' : '还没有收藏的目录或文件'}
+            {searchQuery ? t('emptyNoMatch') : t('emptyNoFavorites')}
           </p>
           {!searchQuery && (
             <button
@@ -156,7 +157,7 @@ export default function FavoriteList({
               className="mt-3 flex items-center gap-1.5 px-3 py-1.5 text-sm text-primary bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors"
             >
               <FolderPlus className="w-4 h-4" />
-              添加一个
+              {t('emptyAddOne')}
             </button>
           )}
         </div>
@@ -164,10 +165,8 @@ export default function FavoriteList({
         <div className="flex flex-col gap-1">
           {filtered.map((item, index) => {
             const isDragged = dragState && index === dragState.fromIndex;
-            // Skip the dragged item at its original position
             if (isDragged) return null;
 
-            // Calculate effective index (position in the list excluding the dragged item)
             const adjustedIndex = dragState && index > dragState.fromIndex ? index - 1 : index;
             const showIndicator = dragState !== null && adjustedIndex === dragState.targetIndex;
 
@@ -189,14 +188,12 @@ export default function FavoriteList({
             );
           })}
 
-          {/* Drop indicator at the very end */}
           {dragState && dragState.targetIndex >= filtered.length - 1 && (
             <div className="h-0.5 bg-primary rounded-full my-0.5" />
           )}
         </div>
       )}
 
-      {/* Floating ghost card */}
       {dragState && draggedItem && (
         <div
           className="fixed pointer-events-none z-50"

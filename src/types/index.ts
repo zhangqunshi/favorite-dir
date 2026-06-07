@@ -13,4 +13,5 @@ export interface AppConfig {
   floatWindowEnabled?: boolean;
   floatPos?: { x: number; y: number };
   mainWindowSize?: { width: number; height: number };
+  locale?: string;
 }
