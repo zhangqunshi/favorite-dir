@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Upload, Download, Globe, ChevronDown } from 'lucide-react';
+import { X, Upload, Download, Globe, ChevronDown, Sun, Moon, Monitor } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import AnimalIcon from './AnimalIcon';
 import { useI18n } from '../i18n/I18nContext';
 import { LOCALES, LOCALE_LABELS } from '../i18n/translations';
 import type { Locale } from '../i18n/translations';
-import type { Animal, AppConfig } from '../types';
+import type { Animal, AppConfig, Theme } from '../types';
 
 interface Props {
   isOpen: boolean;
@@ -29,6 +29,12 @@ const animals: { key: Animal; labelKey: string }[] = [
   { key: 'owl', labelKey: 'animalOwl' },
   { key: 'penguin', labelKey: 'animalPenguin' },
   { key: 'panda', labelKey: 'animalPanda' },
+];
+
+const themes: { key: Theme; labelKey: string; icon: React.ReactNode }[] = [
+  { key: 'light', labelKey: 'themeLight', icon: <Sun className="w-4 h-4" /> },
+  { key: 'dark', labelKey: 'themeDark', icon: <Moon className="w-4 h-4" /> },
+  { key: 'system', labelKey: 'themeSystem', icon: <Monitor className="w-4 h-4" /> },
 ];
 
 export default function SettingsModal({ isOpen, onClose, config, onSave, onImport }: Props) {
@@ -134,6 +140,30 @@ export default function SettingsModal({ isOpen, onClose, config, onSave, onImpor
             </select>
           </div>
 
+          {/* Theme selector */}
+          <div>
+            <label className="text-sm font-medium text-text mb-3 block">
+              {t('theme')}
+            </label>
+            <div className="grid grid-cols-3 gap-2 p-1 bg-bg border border-border rounded-xl">
+              {themes.map((theme) => (
+                <button
+                  key={theme.key}
+                  type="button"
+                  onClick={() => onSave({ theme: theme.key })}
+                  className={`flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
+                    (config.theme ?? 'system') === theme.key
+                      ? 'bg-surface text-text shadow-sm'
+                      : 'text-text-secondary hover:text-text hover:bg-surface/50'
+                  }`}
+                >
+                  {theme.icon}
+                  {t(theme.labelKey)}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Floating icon selector dropdown */}
           <div>
             <label className="text-sm font-medium text-text mb-3 block">
@@ -194,7 +224,7 @@ export default function SettingsModal({ isOpen, onClose, config, onSave, onImpor
                   }
                 />
                 <div className="w-11 h-6 bg-border peer-checked:bg-primary rounded-full transition-colors" />
-                <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-5" />
+                <div className="absolute left-1 top-1 w-4 h-4 bg-surface rounded-full transition-transform peer-checked:translate-x-5" />
               </div>
             </label>
           </div>

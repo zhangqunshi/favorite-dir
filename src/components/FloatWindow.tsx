@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { useConfig } from '../hooks/useConfig';
+import { useTheme } from '../hooks/useTheme';
 import AnimalIcon from './AnimalIcon';
 
 export default function FloatWindow() {
   const { config, reload } = useConfig();
+  useTheme(config.theme);
   const dragStateRef = useRef<{
     mouseX: number;
     mouseY: number;

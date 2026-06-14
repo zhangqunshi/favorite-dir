@@ -4,6 +4,7 @@ import MainWindow from './components/MainWindow';
 import SettingsModal from './components/SettingsModal';
 import { useFavorites } from './hooks/useFavorites';
 import { useConfig } from './hooks/useConfig';
+import { useTheme } from './hooks/useTheme';
 import { I18nContext } from './i18n/I18nContext';
 import { detectLocale, t } from './i18n/translations';
 import type { Locale } from './i18n/translations';
@@ -12,6 +13,7 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const { items, addFavorite, removeFavorite, updateFavorite, reorderItems, openPath, checkExists, refresh } = useFavorites();
   const { config, setConfig } = useConfig();
+  useTheme(config.theme);
   const [locale, setLocaleState] = useState<Locale>('en');
   const initialized = useRef(false);
 
