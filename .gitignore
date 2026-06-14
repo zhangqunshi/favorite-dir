@@ -2,3 +2,7 @@ node_modules
 /src-tauri/target
 .claude/
 dist/
+password.txt
+cert/
+www.zip
+www/
