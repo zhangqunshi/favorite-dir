@@ -3,7 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import type { AppConfig } from '../types';
 
 const DEFAULT_CONFIG: AppConfig = {
-  animal: 'dog',
+  animal: 'rabbit',
   floatWindowEnabled: true,
 };
 
@@ -36,5 +36,5 @@ export function useConfig() {
     }
   }, [config]);
 
-  return { config, loading, setConfig };
+  return { config, loading, setConfig, reload: load };
 }

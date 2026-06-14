@@ -67,7 +67,7 @@ impl FavoriteItem {
 impl Default for AppConfig {
     fn default() -> Self {
         Self {
-            animal: "dog".to_string(),
+            animal: "rabbit".to_string(),
             float_window_enabled: None,
             float_pos: None,
             main_window_size: None,

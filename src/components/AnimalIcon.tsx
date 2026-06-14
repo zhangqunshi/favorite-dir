@@ -1,6 +1,5 @@
-import React from 'react';
-
-type Animal = 'dog' | 'cat' | 'rabbit';
+import type { Animal } from '../types';
+import type React from 'react';
 
 interface Props {
   animal: Animal;
@@ -8,7 +7,22 @@ interface Props {
   className?: string;
 }
 
-const animalSvgs: Record<Animal, React.ReactNode> = {
+const pngAnimals: Record<string, string> = {
+  rabbit: '/animals/rabbit.png',
+  hedgehog: '/animals/hedgehog.png',
+  sparrow: '/animals/sparrow.png',
+  hamster: '/animals/hamster.png',
+  duck: '/animals/duck.png',
+  fox: '/animals/fox.png',
+  bear: '/animals/bear.png',
+  capybara: '/animals/capybara.png',
+  gingerCat: '/animals/ginger-cat.png',
+  owl: '/animals/owl.png',
+  penguin: '/animals/penguin.png',
+  panda: '/animals/panda.png',
+};
+
+const svgAnimals: Record<string, React.ReactNode> = {
   dog: (
     <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
       <circle cx="50" cy="50" r="40" fill="#fbbf24" stroke="#d97706" strokeWidth="2" />
@@ -77,9 +91,21 @@ const animalSvgs: Record<Animal, React.ReactNode> = {
 };
 
 export default function AnimalIcon({ animal, size = 64, className = '' }: Props) {
+  const pngSrc = pngAnimals[animal];
+  if (pngSrc) {
+    return (
+      <img
+        src={pngSrc}
+        alt={animal}
+        className={'rounded-full object-cover ' + className}
+        style={{ width: size, height: size }}
+      />
+    );
+  }
+
   return (
     <div style={{ width: size, height: size }} className={className}>
-      {animalSvgs[animal]}
+      {svgAnimals[animal]}
     </div>
   );
 }

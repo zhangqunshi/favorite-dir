@@ -1,10 +1,11 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { useConfig } from '../hooks/useConfig';
 import AnimalIcon from './AnimalIcon';
 
 export default function FloatWindow() {
-  const { config } = useConfig();
+  const { config, reload } = useConfig();
   const dragStateRef = useRef<{
     mouseX: number;
     mouseY: number;
@@ -12,6 +13,22 @@ export default function FloatWindow() {
     winY: number;
   } | null>(null);
   const hasDraggedRef = useRef(false);
+
+  // Override body background so only the clipped circle shows
+  useEffect(() => {
+    document.body.style.background = 'transparent';
+  }, []);
+
+  // Reload config from Rust whenever the float window gains focus
+  // (the main window may have changed the config while float was hidden)
+  useEffect(() => {
+    const appWindow = getCurrentWebviewWindow();
+    let unlisten: (() => void) | undefined;
+    appWindow.onFocusChanged(({ payload: focused }) => {
+      if (focused) reload();
+    }).then((fn) => { unlisten = fn; });
+    return () => unlisten?.();
+  }, [reload]);
 
   const handleMouseDown = useCallback(async (e: React.MouseEvent) => {
     if (e.button !== 0) return;
@@ -71,12 +88,8 @@ export default function FloatWindow() {
     <div
       className="w-full h-full flex items-center justify-center select-none"
       onMouseDown={handleMouseDown}
-      style={{ backgroundColor: '#ffffff' }}
     >
-      <div className="relative">
-        <AnimalIcon animal={config.animal} size={64} />
-        <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-success rounded-full border-2 border-white" />
-      </div>
+      <AnimalIcon animal={config.animal} size={76} />
     </div>
   );
 }

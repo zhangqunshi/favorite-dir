@@ -1,12 +1,12 @@
-import { useEffect, useRef } from 'react';
-import { X, Upload, Download, Globe } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { X, Upload, Download, Globe, ChevronDown } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import AnimalIcon from './AnimalIcon';
 import { useI18n } from '../i18n/I18nContext';
 import { LOCALES, LOCALE_LABELS } from '../i18n/translations';
 import type { Locale } from '../i18n/translations';
-import type { AppConfig } from '../types';
+import type { Animal, AppConfig } from '../types';
 
 interface Props {
   isOpen: boolean;
@@ -16,15 +16,26 @@ interface Props {
   onImport?: () => void;
 }
 
-const animals: { key: AppConfig['animal']; labelKey: string; descKey: string }[] = [
-  { key: 'dog', labelKey: 'animalDog', descKey: 'animalDogDesc' },
-  { key: 'cat', labelKey: 'animalCat', descKey: 'animalCatDesc' },
-  { key: 'rabbit', labelKey: 'animalRabbit', descKey: 'animalRabbitDesc' },
+const animals: { key: Animal; labelKey: string }[] = [
+  { key: 'rabbit', labelKey: 'animalRabbit' },
+  { key: 'hedgehog', labelKey: 'animalHedgehog' },
+  { key: 'sparrow', labelKey: 'animalSparrow' },
+  { key: 'hamster', labelKey: 'animalHamster' },
+  { key: 'duck', labelKey: 'animalDuck' },
+  { key: 'fox', labelKey: 'animalFox' },
+  { key: 'bear', labelKey: 'animalBear' },
+  { key: 'capybara', labelKey: 'animalCapybara' },
+  { key: 'gingerCat', labelKey: 'animalGingerCat' },
+  { key: 'owl', labelKey: 'animalOwl' },
+  { key: 'penguin', labelKey: 'animalPenguin' },
+  { key: 'panda', labelKey: 'animalPanda' },
 ];
 
 export default function SettingsModal({ isOpen, onClose, config, onSave, onImport }: Props) {
   const { t, locale, setLocale } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
+  const animalDropdownRef = useRef<HTMLDivElement>(null);
+  const [animalOpen, setAnimalOpen] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -45,6 +56,17 @@ export default function SettingsModal({ isOpen, onClose, config, onSave, onImpor
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!animalOpen) return;
+    const handler = (e: MouseEvent) => {
+      if (animalDropdownRef.current && !animalDropdownRef.current.contains(e.target as Node)) {
+        setAnimalOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [animalOpen]);
 
   const handleExport = async () => {
     try {
@@ -112,32 +134,45 @@ export default function SettingsModal({ isOpen, onClose, config, onSave, onImpor
             </select>
           </div>
 
+          {/* Floating icon selector dropdown */}
           <div>
             <label className="text-sm font-medium text-text mb-3 block">
               {t('selectAnimal')}
             </label>
-            <div className="flex flex-col gap-2">
-              {animals.map((animal) => (
-                <button
-                  key={animal.key}
-                  onClick={() => onSave({ animal: animal.key })}
-                  className={`flex items-center gap-4 px-4 py-3 rounded-xl border-2 transition-all text-left ${
-                    config.animal === animal.key
-                      ? 'border-primary bg-primary/5'
-                      : 'border-transparent hover:bg-border/50'
-                  }`}
-                >
-                  <AnimalIcon animal={animal.key} size={48} />
-                  <div>
-                    <div className="text-sm font-medium text-text">
-                      {t(animal.labelKey)}
-                    </div>
-                    <div className="text-xs text-text-secondary mt-0.5">
-                      {t(animal.descKey)}
-                    </div>
-                  </div>
-                </button>
-              ))}
+            <div ref={animalDropdownRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setAnimalOpen(!animalOpen)}
+                className="flex items-center gap-3 w-full px-4 py-3 rounded-xl border border-border hover:bg-border/50 transition-all text-left"
+              >
+                <AnimalIcon animal={config.animal} size={36} />
+                <span className="flex-1 text-sm text-text">
+                  {t(animals.find((a) => a.key === config.animal)?.labelKey ?? '')}
+                </span>
+                <ChevronDown className="w-4 h-4 text-text-secondary transition-transform duration-200" />
+              </button>
+              {animalOpen && (
+                <div className="absolute top-full left-0 right-0 z-20 mt-1 bg-surface border border-border rounded-xl shadow-lg max-h-60 overflow-y-auto">
+                  {animals.map((a) => (
+                    <button
+                      key={a.key}
+                      type="button"
+                      onClick={() => {
+                        onSave({ animal: a.key });
+                        setAnimalOpen(false);
+                      }}
+                      className={`flex items-center gap-3 w-full px-4 py-2.5 text-left transition-colors ${
+                        config.animal === a.key
+                          ? 'bg-primary/5'
+                          : 'hover:bg-border/50'
+                      }`}
+                    >
+                      <AnimalIcon animal={a.key} size={32} />
+                      <span className="text-sm text-text">{t(a.labelKey)}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 

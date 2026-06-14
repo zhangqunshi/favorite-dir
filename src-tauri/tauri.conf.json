@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "常用目录",
+  "productName": "FavoriteDir",
   "version": "1.0.0",
-  "identifier": "com.favorite-dir.app",
+  "identifier": "com.tmpdock.favoritedir",
   "build": {
     "beforeDevCommand": "npm run dev",
     "beforeBuildCommand": "npm run build",
@@ -18,7 +18,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "常用目录",
+        "title": "FavoriteDir",
         "width": 420,
         "height": 740,
         "minWidth": 360,
@@ -34,6 +34,7 @@
   "bundle": {
     "active": true,
     "targets": ["msi", "dmg", "app"],
+    "category": "public.app-category.utilities",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -48,6 +49,11 @@
       "wix": {
         "language": "zh-CN"
       }
+    },
+    "macOS": {
+      "minimumSystemVersion": "12.0",
+      "signingIdentity": "3rd Party Mac Developer Application: Ieesee Cultural (Beijing) Co., LTD. (YU3732TUV9)",
+      "entitlements": "./entitlements.plist"
     }
   },
   "plugins": {
