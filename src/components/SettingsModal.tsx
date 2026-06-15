@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X, Upload, Download, Globe, ChevronDown, Sun, Moon, Monitor } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
+import { getVersion } from '@tauri-apps/api/app';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import AnimalIcon from './AnimalIcon';
 import { useI18n } from '../i18n/I18nContext';
@@ -42,6 +43,12 @@ export default function SettingsModal({ isOpen, onClose, config, onSave, onImpor
   const ref = useRef<HTMLDivElement>(null);
   const animalDropdownRef = useRef<HTMLDivElement>(null);
   const [animalOpen, setAnimalOpen] = useState(false);
+  const [appVersion, setAppVersion] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    getVersion().then(setAppVersion).catch(() => setAppVersion(''));
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -253,7 +260,7 @@ export default function SettingsModal({ isOpen, onClose, config, onSave, onImpor
         </div>
 
         <div className="px-5 py-3 border-t border-border bg-bg/50 text-xs text-text-secondary text-center">
-          {t('version', { version: '1.0.0' })}
+          {t('version', { version: appVersion || '...' })}
         </div>
       </div>
     </div>
