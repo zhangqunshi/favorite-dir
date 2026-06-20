@@ -81,7 +81,7 @@ export function useFavorites() {
     }
   }, []);
 
-  const sortedItems = items.sort((a, b) => {
+  const sortedItems = [...items].sort((a, b) => {
     if (a.pinned && !b.pinned) return -1;
     if (!a.pinned && b.pinned) return 1;
     return a.order - b.order;

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import MainWindow from './components/MainWindow';
 import SettingsModal from './components/SettingsModal';
@@ -12,20 +12,24 @@ import type { Locale } from './i18n/translations';
 export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const { items, addFavorite, removeFavorite, updateFavorite, reorderItems, openPath, checkExists, refresh } = useFavorites();
-  const { config, setConfig } = useConfig();
+  const { config, setConfig, loading: configLoading } = useConfig();
   useTheme(config.theme);
-  const [locale, setLocaleState] = useState<Locale>('en');
+  const [locale, setLocaleState] = useState<Locale>(() => {
+    // Initialize locale synchronously from detectLocale to avoid flash of wrong language
+    return detectLocale();
+  });
   const initialized = useRef(false);
 
   useEffect(() => {
     if (initialized.current) return;
+    if (configLoading) return;
     initialized.current = true;
     const l = (config?.locale && (config.locale as Locale)) || detectLocale();
     setLocaleState(l);
     if (!config?.locale) {
       setConfig({ locale: l });
     }
-  }, [config?.locale, setConfig]);
+  }, [config?.locale, configLoading, setConfig]);
 
   const translate = useCallback((key: string, params?: Record<string, string | number>) => {
     return t(locale, key, params);
@@ -50,8 +54,14 @@ export default function App() {
     }
   }, []);
 
+  const i18nValue = useMemo(() => ({
+    locale,
+    t: translate,
+    setLocale,
+  }), [locale, translate, setLocale]);
+
   return (
-    <I18nContext.Provider value={{ locale, t: translate, setLocale }}>
+    <I18nContext.Provider value={i18nValue}>
       <div className="h-full w-full flex flex-col">
         <MainWindow
           items={items}

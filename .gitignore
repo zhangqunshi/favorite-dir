@@ -6,3 +6,4 @@ password.txt
 cert/
 www.zip
 www/
+*.pkg
