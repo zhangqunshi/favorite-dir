@@ -18,6 +18,7 @@ export default defineConfig(async () => ({
       input: {
         main: resolve(__dirname, "index.html"),
         float: resolve(__dirname, "float.html"),
+        about: resolve(__dirname, "about.html"),
       },
     },
   },

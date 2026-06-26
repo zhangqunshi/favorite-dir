@@ -107,11 +107,64 @@ pub fn get_config(state: tauri::State<AppState>) -> Result<AppConfig, String> {
 }
 
 #[tauri::command]
-pub fn save_config(state: tauri::State<AppState>, config: AppConfig) -> Result<(), String> {
+pub fn save_config(
+    app: tauri::AppHandle,
+    state: tauri::State<AppState>,
+    config: AppConfig,
+) -> Result<(), String> {
+    let locale_changed = {
+        let current = state.config.lock().map_err(|e| e.to_string())?;
+        current.locale != config.locale
+    };
+
     let mut current = state.config.lock().map_err(|e| e.to_string())?;
     *current = config;
     drop(current);
-    state.save_config()
+    state.save_config()?;
+
+    // Rebuild tray menu if locale changed
+    if locale_changed {
+        rebuild_tray_menu(&app)?;
+    }
+
+    Ok(())
+}
+
+fn rebuild_tray_menu(app: &tauri::AppHandle) -> Result<(), String> {
+    use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+
+    let locale = {
+        let state = app.state::<crate::storage::AppState>();
+        let guard = state.config.lock().map_err(|e| e.to_string())?;
+        guard.locale.clone().unwrap_or_else(|| "en".to_string())
+    };
+
+    let show_label = crate::i18n::tr(&locale, "showWindow");
+    let hide_label = crate::i18n::tr(&locale, "hideWindow");
+    let about_label = crate::i18n::tr(&locale, "about");
+    let quit_label = crate::i18n::tr(&locale, "quit");
+
+    let menu = Menu::with_items(
+        app,
+        &[
+            &MenuItem::with_id(app, "show", show_label, true, None::<&str>)
+                .map_err(|e| e.to_string())?,
+            &MenuItem::with_id(app, "hide", hide_label, true, None::<&str>)
+                .map_err(|e| e.to_string())?,
+            &MenuItem::with_id(app, "about", about_label, true, None::<&str>)
+                .map_err(|e| e.to_string())?,
+            &PredefinedMenuItem::separator(app).map_err(|e| e.to_string())?,
+            &MenuItem::with_id(app, "quit", quit_label, true, None::<&str>)
+                .map_err(|e| e.to_string())?,
+        ],
+    )
+    .map_err(|e| e.to_string())?;
+
+    if let Some(tray) = crate::TRAY.get() {
+        tray.set_menu(Some(menu)).map_err(|e| e.to_string())?;
+    }
+
+    Ok(())
 }
 
 #[tauri::command]

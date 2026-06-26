@@ -2,16 +2,18 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod commands;
+mod i18n;
 mod models;
 mod storage;
 
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
-    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    tray::TrayIconBuilder,
     Manager, WebviewUrl, WebviewWindowBuilder,
 };
-
 use storage::AppState;
+
+pub(crate) static TRAY: std::sync::OnceLock<tauri::tray::TrayIcon> = std::sync::OnceLock::new();
 
 fn main() {
     tauri::Builder::default()
@@ -27,15 +29,34 @@ fn main() {
         ))
         .setup(|app| {
             let state = AppState::new(app);
+
+            // Read saved locale from config (set by user in settings), fallback to system locale
+            let locale = state.config
+                .lock()
+                .ok()
+                .and_then(|cfg| cfg.locale.clone())
+                .filter(|l| !l.is_empty())
+                .unwrap_or_else(|| {
+                    sys_locale::get_locale().unwrap_or_else(|| "en".to_string())
+                });
+
             app.manage(state);
+
+            // Build system tray menu with translated labels
+            let show_label = i18n::tr(&locale, "showWindow");
+            let hide_label = i18n::tr(&locale, "hideWindow");
+            let about_label = i18n::tr(&locale, "about");
+            let quit_label = i18n::tr(&locale, "quit");
 
             // Build system tray menu
             let tray_menu = Menu::with_items(
                 app,
                 &[
-                    &MenuItem::with_id(app, "show", "显示主窗口", true, None::<&str>)?,
+                    &MenuItem::with_id(app, "show", show_label, true, None::<&str>)?,
+                    &MenuItem::with_id(app, "hide", hide_label, true, None::<&str>)?,
+                    &MenuItem::with_id(app, "about", about_label, true, None::<&str>)?,
                     &PredefinedMenuItem::separator(app)?,
-                    &MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?,
+                    &MenuItem::with_id(app, "quit", quit_label, true, None::<&str>)?,
                 ],
             )?;
 
@@ -48,34 +69,55 @@ fn main() {
                         .expect("failed to load tray icon fallback")
                 });
 
-            let _tray = TrayIconBuilder::new()
+            let tray = TrayIconBuilder::new()
                 .icon(icon)
+                .tooltip("FavoriteDir")
                 .menu(&tray_menu)
-                .show_menu_on_left_click(false)
-                .on_menu_event(|app, event| match event.id().as_ref() {
+                .on_menu_event(move |app, event| match event.id().as_ref() {
                     "show" => {
                         show_main_hide_float(app);
+                    }
+                    "hide" => {
+                        if let Some(main) = app.get_webview_window("main") {
+                            let _ = main.hide();
+                        }
+                    }
+                    "about" => {
+                        if let Some(about) = app.get_webview_window("about") {
+                            let _ = about.show();
+                            let _ = about.set_focus();
+                        } else {
+                            let _ = WebviewWindowBuilder::new(
+                                app,
+                                "about",
+                                WebviewUrl::App("/about.html".into()),
+                            )
+                            .title("FavoriteDir")
+                            .inner_size(360.0, 280.0)
+                            .resizable(false)
+                            .center()
+                            .build();
+                        }
                     }
                     "quit" => {
                         app.exit(0);
                     }
                     _ => {}
                 })
-                .on_tray_icon_event(|tray, event| {
-                    if let TrayIconEvent::Click {
-                        button: MouseButton::Left,
-                        button_state: MouseButtonState::Up,
-                        ..
-                    } = event
-                    {
-                        let app = tray.app_handle();
-                        show_main_hide_float(app);
-                    }
-                })
                 .build(app)?;
+            let _ = TRAY.set(tray);
 
             // Create float window (initially hidden)
             create_float_window(app)?;
+
+            // Show main window on first launch, keep hidden on autostart (--minimized)
+            let args: Vec<String> = std::env::args().collect();
+            if !args.contains(&"--minimized".to_string()) {
+                if let Some(main) = app.get_webview_window("main") {
+                    let _ = main.show();
+                    let _ = main.set_focus();
+                }
+            }
 
             Ok(())
         })
